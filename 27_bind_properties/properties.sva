@@ -1,0 +1,45 @@
+// ============================================================================
+// Assertion Module — counter properties (DV engineers work here)
+// This module is BOUND to simple_counter via bindings.sva
+// ============================================================================
+
+module counter_props (
+    input logic clk,
+    input logic rst,
+    input logic enable,
+    input logic [3:0] count,
+    input logic overflow
+);
+
+    property p_no_overflow_unless_enabled;
+        @(posedge clk) disable iff (!rst)
+        overflow |-> enable;
+    endproperty
+
+    property p_count_increments;
+        @(posedge clk) disable iff (!rst)
+        enable && (count < 4'd15) |=> (count == $past(count) + 4'd1);
+    endproperty
+
+    a_no_overflow: assert property (p_no_overflow_unless_enabled)
+        $info("PASS: overflow only when enabled");
+    else
+        $error("FAIL: overflow without enable");
+
+    a_increments: assert property (p_count_increments)
+        $info("PASS: counter increments");
+    else
+        $error("FAIL: counter did not increment");
+
+    // FAIL CASE: counter should decrement — wrong direction
+    property p_count_decrements;
+        @(posedge clk) disable iff (!rst)
+        enable && (count > 4'd0) |=> (count == $past(count) - 4'd1);
+    endproperty
+
+    a_decrements_fail: assert property (p_count_decrements)
+        $info("PASS: counter decrements");
+    else
+        $error("FAIL: counter increments, not decrements");
+
+endmodule

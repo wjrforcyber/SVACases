@@ -1,0 +1,13 @@
+// ============================================================================
+// Bindings — connect assertion module to design instance
+// This follows the official Cadence JasperGold FPV pattern:
+//   bind <module_name> <assertion_module> <instance_name> (.ports(...));
+// ============================================================================
+
+bind simple_counter counter_props u_props (
+    .clk(clk),
+    .rst(rst),
+    .enable(enable),
+    .count(count),
+    .overflow(overflow)
+);
